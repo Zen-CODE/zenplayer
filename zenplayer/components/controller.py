@@ -78,9 +78,7 @@ class Controller(EventDispatcher):
         elif mpd_state == "pause":
             self.state = "Paused"
         else:
-            # self.state = "Stopped"
-            Logger.info("Stopped...")
-            # self.play_random_album()
+            self.state = "Stopped"
 
         if mpd_state in ["play", "pause"]:
             pos = float(status.get("elapsed", 0.0))
@@ -200,5 +198,4 @@ class Controller(EventDispatcher):
         """Close the application"""
         Logger.debug("controller.py: Entering quit. About to save.")
         self.save()
-        self.stop()
         Clock.schedule_once(lambda dt: self.app.stop())
