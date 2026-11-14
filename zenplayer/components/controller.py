@@ -188,8 +188,6 @@ class Controller(EventDispatcher):
     def stop(self):
         """Stop any playing audio"""
         ZenMPD.stop()
-        self.position = 0.0
-        self.state = "Stopped"
 
     def save(self):
         """Save the state of the playlist and volume."""
