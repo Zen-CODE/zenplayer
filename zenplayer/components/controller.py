@@ -105,6 +105,7 @@ class Controller(EventDispatcher):
             self.playlist.sync()
         elif not current_file and self.file_name and mpd_state == "stop":
             self.file_name = ""
+            ZenMPD.play()
 
     def on_file_name(self, _widget, value):
         """Respond to the change of file name and set the info fields."""
