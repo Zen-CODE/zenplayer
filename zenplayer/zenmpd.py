@@ -46,9 +46,12 @@ class ZenMPD(MPDCore):
     def play():
         client = ZenMPD._ensure_client()
         status = client.status()
+
+        # Unpause first, then if it's still not playin
         if status.get("state") == "pause":
             client.pause(0)
-        elif status.get("state") != "play":
+            status = client.status()
+        if status.get("state") != "play":
             client.play(int(status.get("song", 0)))
 
     @staticmethod
