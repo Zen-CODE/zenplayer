@@ -67,3 +67,8 @@ class MPDCore:
     def addid(file_name: str, index: int) -> int:
         client = MPDCore._ensure_client()
         return client.addid(file_name, index)
+
+    @staticmethod
+    def update() -> None:
+        client = MPDCore._ensure_client()
+        return client.update()

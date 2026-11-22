@@ -10,7 +10,7 @@ MUSIC_DIR = "/home/richard/Zen/Music/"
 
 
 class ZenMPD(MPDCore):
-    version: str = "0.3"
+    version: str = "0.4"
 
     @staticmethod
     def _get_library_files(folder: str, existing: list | None = None) -> list[str]:
@@ -186,3 +186,8 @@ class ZenMPD(MPDCore):
             except:  # noqa BL001
                 pass
             ZenMPD.client = None
+
+
+if __name__ == "__main__":
+    ZenMPD.update()
+    print("MPD Database updated")
