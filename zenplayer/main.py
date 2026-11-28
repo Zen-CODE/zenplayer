@@ -14,6 +14,7 @@ from kivy.utils import platform
 from components.config import Config
 from components.controller import Controller
 from webserver.webserver import WebServer
+from zenmpris import ZenMpris
 import logging
 
 
@@ -53,11 +54,18 @@ class ZenPlayer(App):
             WebServer.start(self.ctrl)
         else:
             Logger.info("ZenPlayer: Disabling WebServer")
+
+        if self._config.get("enable_mpris", True):
+            ZenMpris.start()
+        else:
+            Logger.info("ZenPlayer: MPRIS2 server disabled")
+
         return self.ctrl.zenplayer
 
     def on_stop(self):
         """The app is closing. Save the state."""
         self.ctrl.save()
+        ZenMpris.stop()
 
 
 ZenPlayer().run()
