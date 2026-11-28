@@ -26,8 +26,6 @@ from mpris_server.server import EventAdapter, Server
 
 from zenmpd import ZenMPD
 
-log = logging.getLogger(__name__)
-
 
 # ---------------------------------------------------------------------------
 # Internal helpers
@@ -242,7 +240,7 @@ class ZenMprisAdapter(MprisAdapter):
             new_pos = max(0.0, elapsed + time / 1_000_000)
             ZenMPD._ensure_client().seekcur(new_pos)
         except Exception as e:
-            log.warning("ZenMpris: seek failed: %s", e)
+            logging.warning("ZenMpris: seek failed: %s", e)
 
     def open_uri(self, uri: str):
         pass  # not supported
@@ -284,7 +282,7 @@ class ZenMprisAdapter(MprisAdapter):
         try:
             ZenMPD._ensure_client().random(1 if value else 0)
         except Exception as e:
-            log.warning("ZenMpris: set_shuffle failed: %s", e)
+            logging.warning("ZenMpris: set_shuffle failed: %s", e)
 
     def is_repeating(self) -> bool:
         try:
@@ -296,7 +294,7 @@ class ZenMprisAdapter(MprisAdapter):
         try:
             ZenMPD._ensure_client().repeat(1 if value else 0)
         except Exception as e:
-            log.warning("ZenMpris: set_repeating failed: %s", e)
+            logging.warning("ZenMpris: set_repeating failed: %s", e)
 
     def set_loop_status(self, value: LoopStatus):
         try:
@@ -311,7 +309,7 @@ class ZenMprisAdapter(MprisAdapter):
                 client.repeat(1)
                 client.single(1)
         except Exception as e:
-            log.warning("ZenMpris: set_loop_status failed: %s", e)
+            logging.warning("ZenMpris: set_loop_status failed: %s", e)
 
     def is_playlist(self) -> bool:
         return False
@@ -333,7 +331,7 @@ class ZenMprisAdapter(MprisAdapter):
         try:
             ZenMPD._ensure_client().setvol(int(max(0.0, min(1.0, value)) * 100))
         except Exception as e:
-            log.warning("ZenMpris: set_volume failed: %s", e)
+            logging.warning("ZenMpris: set_volume failed: %s", e)
 
     def get_current_position(self) -> int:
         """Return current track position in MPRIS microseconds."""
@@ -401,9 +399,9 @@ class MpdIdleWatcher(Thread):
         client = MPDClient()
         try:
             client.connect("127.0.0.1", 6600)
-            log.info("MpdIdleWatcher: connected to MPD")
+            logging.info("MpdIdleWatcher: connected to MPD")
         except Exception as e:
-            log.error("MpdIdleWatcher: cannot connect to MPD: %s", e)
+            logging.error("MpdIdleWatcher: cannot connect to MPD: %s", e)
             return
 
         while not self._stop_flag:
@@ -414,18 +412,18 @@ class MpdIdleWatcher(Thread):
             except Exception as e:
                 if self._stop_flag:
                     break
-                log.warning("MpdIdleWatcher: idle error (%s), reconnecting…", e)
+                logging.warning("MpdIdleWatcher: idle error (%s), reconnecting…", e)
                 try:
                     client.connect("127.0.0.1", 6600)
                 except Exception as reconnect_err:
-                    log.error("MpdIdleWatcher: reconnect failed: %s", reconnect_err)
+                    logging.error("MpdIdleWatcher: reconnect failed: %s", reconnect_err)
                     break
 
         try:
             client.disconnect()
         except Exception:
             pass
-        log.info("MpdIdleWatcher: stopped")
+        logging.info("MpdIdleWatcher: stopped")
 
     def _dispatch(self, changed: list[str]):
         """Translate MPD subsystem names → EventAdapter notifications."""
@@ -491,11 +489,13 @@ class ZenMpris:
         ZenMpris._watcher = watcher
         ZenMpris._thread = glib_thread
 
-        log.info("ZenMpris: MPRIS2 server running as org.mpris.MediaPlayer2.zenplayer")
+        logging.info(
+            "ZenMpris: MPRIS2 server running as org.mpris.MediaPlayer2.zenplayer"
+        )
 
     @staticmethod
     def stop():
         """Signal the idle watcher to exit (GLib loop stops with the process)."""
         if ZenMpris._watcher:
             ZenMpris._watcher.stop()
-        log.info("ZenMpris: stopped")
+        logging.info("ZenMpris: stopped")

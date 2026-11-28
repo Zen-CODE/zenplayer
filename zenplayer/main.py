@@ -8,7 +8,7 @@ Kivy framework.
 """
 
 from kivy.app import App
-from kivy.logger import LOG_LEVELS, Logger
+from kivy.logger import Logger, LOG_LEVELS
 from kivy.utils import platform
 
 from components.config import Config
@@ -16,9 +16,6 @@ from components.controller import Controller
 from webserver.webserver import WebServer
 from zenmpris import ZenMpris
 import logging
-
-
-logging.getLogger("mpd").setLevel(logging.WARNING)
 
 
 class ZenPlayer(App):
@@ -38,6 +35,10 @@ class ZenPlayer(App):
         self.init_logging()
 
     def init_logging(self):
+        [
+            logging.getLogger(name).setLevel(logging.WARNING)
+            for name in logging.root.manager.loggerDict
+        ]
         Logger.setLevel(LOG_LEVELS[self._config["log_level"]])
 
     def on_pause(self):
