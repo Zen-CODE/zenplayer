@@ -2,5 +2,6 @@
     "log_level": "info",
     "enable_webserver": true,
     "enable_hotkeys": false,
+    "enable_mpris": true,
     "library_folder": "~/Zen/Music"
 }
