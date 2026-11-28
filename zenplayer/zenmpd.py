@@ -45,17 +45,18 @@ class ZenMPD(MPDCore):
     @staticmethod
     def _start_playing(client: MPDClient, status: dict):
         """Start playing given playback has stopped."""
-        current_index = int(status["song"])
-        playlist_length = int(status["playlistlength"])
-        if playlist_length < 1:
-            # No playlist
-            ZenMPD.playrandomalbum()
-        elif current_index >= playlist_length - 1:
-            # At end
-            ZenMPD.playrandomalbum()
+        current_index = int(status.get("song", -1))
+
+        if current_index >= 0:
+            playlist_length = int(status.get("playlistlength", 0))
+            if current_index >= playlist_length - 1:
+                # At end
+                ZenMPD.playrandomalbum()
+            else:
+                # Somewhere in the middle
+                client.play(current_index)
         else:
-            # Somewhere in the middle
-            client.play(current_index)
+            ZenMPD.playrandomalbum()
 
     @staticmethod
     def play():
