@@ -198,7 +198,7 @@ class ZenMprisAdapter(MprisAdapter):
         return True
 
     def can_seek(self) -> bool:
-        return True
+        return False
 
     def can_go_next(self) -> bool:
         try:
@@ -232,16 +232,6 @@ class ZenMprisAdapter(MprisAdapter):
 
     def previous(self):
         ZenMPD.previous()
-
-    def seek(self, time: int, track_id=None):
-        """Seek *time* microseconds relative to the current position."""
-        try:
-            status = ZenMPD.status()
-            elapsed = float(status.get("elapsed", 0.0))
-            new_pos = max(0.0, elapsed + time / 1_000_000)
-            ZenMPD._ensure_client().seekcur(new_pos)
-        except Exception as e:
-            logging.warning("ZenMpris: seek failed: %s", e)
 
     def open_uri(self, uri: str):
         pass  # not supported
@@ -459,9 +449,9 @@ class ZenMpris:
     block the Kivy event loop.
     """
 
-    _server: Optional[Server] = None
-    _watcher: Optional[MpdIdleWatcher] = None
-    _thread: Optional[Thread] = None
+    _server: Server | None = None
+    _watcher: MpdIdleWatcher | None = None
+    _thread: Thread | None = None
 
     @staticmethod
     def start():
@@ -480,14 +470,14 @@ class ZenMpris:
         server.set_event_adapter(events)
         server.publish()
 
-        watcher = MpdIdleWatcher(events)
+        # watcher = MpdIdleWatcher(events)
         # watcher.start()
 
         glib_thread = Thread(target=server.loop, daemon=True, name="mpris2-glib")
         glib_thread.start()
 
         ZenMpris._server = server
-        ZenMpris._watcher = watcher
+        ZenMpris._watcher = None  # watcher
         ZenMpris._thread = glib_thread
 
         logging.info(
