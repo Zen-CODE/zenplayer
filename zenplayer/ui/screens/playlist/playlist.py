@@ -17,7 +17,7 @@ class PlaylistScreen(ZenKeyDown, ZenScreen):
 
     def on_enter(self):
         """
-        Reload the data from the playlist queue. This is required to refr∂ßesh
+        Reload the data from the playlist queue. This is required to refresh
         after items have been removed or added.
         """
         super().on_enter()

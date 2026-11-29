@@ -52,14 +52,12 @@ class ZenPlayer(App):
         """Build the app and return the screen manager"""
         self.ctrl = Controller(app=self, config=self._config)
         if self._config["enable_webserver"]:
+            Logger.info("ZenPlayer: Starting WebServer...")
             WebServer.start(self.ctrl)
-        else:
-            Logger.info("ZenPlayer: Disabling WebServer")
 
-        if self._config.get("enable_mpris", True):
+        if self._config.get("enable_mpris", False):
+            Logger.info("ZenPlayer: Starting MPRIS2 server...")
             ZenMpris.start()
-        else:
-            Logger.info("ZenPlayer: MPRIS2 server disabled")
 
         return self.ctrl.zenplayer
 

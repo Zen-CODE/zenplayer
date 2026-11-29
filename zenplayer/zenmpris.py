@@ -25,6 +25,7 @@ from mpris_server.mpris.metadata import MetadataObj
 from mpris_server.server import EventAdapter, Server
 
 from zenmpd import ZenMPD
+from mpd import MPDClient  # local import keeps top-level clean
 
 
 # ---------------------------------------------------------------------------
@@ -337,7 +338,9 @@ class ZenMprisAdapter(MprisAdapter):
         """Return current track position in MPRIS microseconds."""
         try:
             return _us(float(ZenMPD.status().get("elapsed", 0.0)))
-        except Exception:
+
+        except Exception as e:
+            logging.error("get_current_position error! %s", e)
             return 0
 
     # ── Metadata ──────────────────────────────────────────────────────────────
@@ -355,7 +358,7 @@ class ZenMprisAdapter(MprisAdapter):
         return Track()
 
     def get_art_url(self, track) -> str:
-        status, song, albumart = _get_mpd_info()
+        _status, _song, albumart = _get_mpd_info()
         return _art_uri(albumart) or ""
 
     def get_stream_title(self) -> str:
@@ -394,8 +397,6 @@ class MpdIdleWatcher(Thread):
         self._stop_flag = False
 
     def run(self):
-        from mpd import MPDClient  # local import keeps top-level clean
-
         client = MPDClient()
         try:
             client.connect("127.0.0.1", 6600)
@@ -480,7 +481,7 @@ class ZenMpris:
         server.publish()
 
         watcher = MpdIdleWatcher(events)
-        watcher.start()
+        # watcher.start()
 
         glib_thread = Thread(target=server.loop, daemon=True, name="mpris2-glib")
         glib_thread.start()
