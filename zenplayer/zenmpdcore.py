@@ -15,7 +15,7 @@ class MPDCore:
             MPDCore.client = client = MPDClient()
             client.connect("127.0.0.1", 6600)
 
-            # Ensure no randisation or repeats
+            # Ensure no randomisation or repeats
             client.random(0)
             client.repeat(0)
             client.single(0)  # optional: prevents single-track repeat/stop-after-track
