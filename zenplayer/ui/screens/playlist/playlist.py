@@ -23,18 +23,26 @@ class PlaylistScreen(ZenKeyDown, ZenScreen):
         super().on_enter()
         self._reload_data()
         self.ctrl.playlist.bind(queue=self._reload_data)
-        track = self.ctrl.playlist.get_current_info()
-        self.ids.rv.find_item(track["track_name"])
 
     def on_leave(self):
         """Unregister our callback to monitor queue changes"""
         super().on_leave()
         self.ctrl.playlist.unbind(queue=self._reload_data)
 
+    def on_current(self, *_args):
+        """Highlight the currently playing track when the index changes."""
+        if self.manager and self.manager.current == self.name:
+            self._highlight_current()
+
+    def _highlight_current(self):
+        """Select the currently playing track in the playlist view."""
+        self.ids.rv.select_index(self.current)
+
     def _reload_data(self, *_args):
         """Reload the data from the playlist queue"""
         self.ids.rv.data = []
         self.ids.rv.data = self.ctrl.playlist.queue
+        self._highlight_current()
 
     def item_touched(self, item):
         """Show the popup for selecting the index in the playlist"""

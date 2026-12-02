@@ -71,6 +71,22 @@ class ZenRecycleView(FloatLayout):
                 label.selected = True
                 return
 
+    def select_index(self, index):
+        """Scroll to and highlight the item at *index*."""
+        self.ids.rv.layout_manager.clear_selection()
+        length = len(self.data)
+        if 0 <= index < length:
+            if length > 10:
+                self.ids.rv.scroll_y = max(
+                    0.0, min(1.0, 1.0 - 1.005 * float(index) / float(length))
+                )
+            Clock.schedule_once(lambda _dt: self._select_index(index))
+
+    def _select_index(self, index):
+        """Select the node at *index* via the layout manager."""
+        if 0 <= index < len(self.data):
+            self.ids.rv.layout_manager.select_node(index)
+
     def on_show_note(self, widget, value):
         """Either hide of show the note label"""
         end_value = 1 if value else 0
