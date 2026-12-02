@@ -123,6 +123,8 @@ class Controller(EventDispatcher):
             Logger.info(
                 "Track change: %s: %s - %s", self.artist, self.album, self.track
             )
+        else:
+            Logger.warning("Track change: Failed to parse track: %s", value)
 
     def open_in_browser(self):
         """Open a link to the React app in a browser."""

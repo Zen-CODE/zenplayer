@@ -14,6 +14,12 @@ class MPDCore:
         if MPDCore.client is None:
             MPDCore.client = client = MPDClient()
             client.connect("127.0.0.1", 6600)
+
+            # Ensure no randisation or repeats
+            client.random(0)
+            client.repeat(0)
+            client.single(0)  # optional: prevents single-track repeat/stop-after-track
+
             # client.update()  # Run this occasionally to update MPD metadata
         else:
             try:
