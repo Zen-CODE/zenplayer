@@ -4,6 +4,7 @@ from pathlib import Path
 from random import choice
 from functools import lru_cache
 from zenmpdcore import MPDCore, MPDClient
+from kivy.logger import Logger
 
 
 MUSIC_DIR = "/home/richard/Zen/Music/"
@@ -50,12 +51,13 @@ class ZenMPD(MPDCore):
         if current_index >= 0:
             playlist_length = int(status.get("playlistlength", 0))
             if current_index >= playlist_length - 1:
-                # At end
+                Logger.info("StartPlaying: Playing random as at the end")
                 ZenMPD.playrandomalbum()
             else:
-                # Somewhere in the middle
+                Logger.info("StartPlaying: Resumiong from the middle somewhere")
                 client.play(current_index)
         else:
+            Logger.info("StartPlaying: Playing random as current_index < 0")
             ZenMPD.playrandomalbum()
 
     @staticmethod

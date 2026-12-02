@@ -103,7 +103,8 @@ class Controller(EventDispatcher):
         if current_file and current_file != self.file_name:
             self.file_name = current_file
             self.playlist.sync()
-        elif not current_file and self.file_name and mpd_state == "stop":
+        # elif not current_file and self.file_name and mpd_state == "stop":
+        elif mpd_state == "stop":
             self.file_name = ""
             ZenMPD.play()
 
