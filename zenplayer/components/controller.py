@@ -92,8 +92,8 @@ class Controller(EventDispatcher):
             self.position = 0.0
             self.time_display = "-"
 
-        if status["volume"] != "-1":
-            v = float(status["volume"]) / 100.0
+        if vol := status.get("volume", None):
+            v = float(vol) / 100.0
             if abs(self.volume - v) > 0.01:
                 self.volume = v
 
@@ -103,9 +103,7 @@ class Controller(EventDispatcher):
         if current_file and current_file != self.file_name:
             self.file_name = current_file
             self.playlist.sync()
-        # elif not current_file and self.file_name and mpd_state == "stop":
         elif mpd_state == "stop":
-            self.file_name = ""
             ZenMPD.play()
 
     def on_file_name(self, _widget, value):

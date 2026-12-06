@@ -54,7 +54,11 @@ class ZenMPD(MPDCore):
                 Logger.info("StartPlaying: Playing random as at the end")
                 ZenMPD.playrandomalbum()
             else:
-                Logger.info("StartPlaying: Resumiong from the middle somewhere")
+                Logger.info(
+                    "StartPlaying: Resuming from %s of %s",
+                    current_index,
+                    playlist_length,
+                )
                 client.play(current_index)
         else:
             Logger.info("StartPlaying: Playing random as current_index < 0")
