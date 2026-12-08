@@ -8,6 +8,14 @@ It is toy application, built by the author for personal use and not intended for
 consumption. None the less, just like Kivy itself, it is free and released under the
 Open Source MIT License.
 
+## MPris2 Support
+
+On restarts, the KDE plasma shell needs to be restarted:
+```bash
+kquitapp6 plasmashell || killall plasmashell
+kstart plasmashell > /dev/null 2>&1
+```
+
 Massive thanks to the Kivy community, and credit to the following people:
 
 1. Thanks for the icon set.
