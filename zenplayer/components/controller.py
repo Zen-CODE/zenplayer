@@ -19,7 +19,7 @@ from components.store import StoreFactory
 from components.paths import rel_to_base
 from components.config import Config
 from ui.widgets.zenplayer import ZenPlayerLayout
-from zenmpd import ZenMPD
+from zenmpd import ZenMPD, get_mpd_client
 
 
 class Controller(EventDispatcher):
@@ -140,8 +140,8 @@ class Controller(EventDispatcher):
     def on_volume(self, _widget, value):
         """Set the volume of MPD"""
         volume = max(0.0, min(1.0, value))
-        client = ZenMPD._ensure_client()
-        client.setvol(int(volume * 100))
+        with get_mpd_client() as client:
+            client.setvol(int(volume * 100))
 
     def set_position(self, value):
         """
@@ -152,13 +152,13 @@ class Controller(EventDispatcher):
         duration = float(status.get("duration", 0.0))
         if duration > 0:
             target = int(value * duration)
-            client = ZenMPD._ensure_client()
-            client.seekcur(target)
+            with get_mpd_client() as client:
+                client.seekcur(target)
 
     def play_index(self, index):
         """Play the track with the specified playlist index."""
-        client = ZenMPD._ensure_client()
-        client.play(index)
+        with get_mpd_client() as client:
+            client.play(index)
 
     def remove_index(self, index):
         """Remove the track with the specified playlist index."""

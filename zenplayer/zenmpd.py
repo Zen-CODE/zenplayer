@@ -3,7 +3,7 @@ from os.path import expanduser
 from pathlib import Path
 from random import choice
 from functools import lru_cache
-from zenmpdcore import MPDCore, MPDClient
+from zenmpdcore import MPDCore, MPDClient, get_mpd_client
 from kivy.logger import Logger
 
 
@@ -11,7 +11,7 @@ MUSIC_DIR = "/home/richard/Zen/Music/"
 
 
 class ZenMPD(MPDCore):
-    version: str = "0.4"
+    version: str = "0.5"
 
     @staticmethod
     def _get_library_files(folder: str, existing: list | None = None) -> list[str]:
@@ -30,18 +30,18 @@ class ZenMPD(MPDCore):
 
     @staticmethod
     def add(folder: str):
-        client = ZenMPD._ensure_client()
-        for lib_file in ZenMPD._get_library_files(folder):
-            client.add(lib_file)
+        with get_mpd_client() as client:
+            for lib_file in ZenMPD._get_library_files(folder):
+                client.add(lib_file)
 
     @staticmethod
     def replace(folder: str):
-        client = ZenMPD._ensure_client()
-        client.stop()
-        client.clear()
-        for lib_file in ZenMPD._get_library_files(folder):
-            client.add(lib_file)
-        client.play(0)
+        with get_mpd_client() as client:
+            client.stop()
+            client.clear()
+            for lib_file in ZenMPD._get_library_files(folder):
+                client.add(lib_file)
+            client.play(0)
 
     @staticmethod
     def _start_playing(client: MPDClient, status: dict):
@@ -66,55 +66,55 @@ class ZenMPD(MPDCore):
 
     @staticmethod
     def play():
-        client = ZenMPD._ensure_client()
-        status = client.status()
-
-        # Unpause first, then if it's still not playin
-        if status.get("state") == "pause":
-            client.pause(0)
+        with get_mpd_client() as client:
             status = client.status()
-        if status.get("state") != "play":
-            ZenMPD._start_playing(client, status)
 
-    @staticmethod
-    def playpause():
-        client = ZenMPD._ensure_client()
-        status = client.status()
-        match status.get("state"):
-            case "play":
-                client.pause(1)
-            case "pause":
+            # Unpause first, then if it's still not playin
+            if status.get("state") == "pause":
                 client.pause(0)
-            case _:
+                status = client.status()
+            if status.get("state") != "play":
                 ZenMPD._start_playing(client, status)
 
     @staticmethod
+    def playpause():
+        with get_mpd_client() as client:
+            status = client.status()
+            match status.get("state"):
+                case "play":
+                    client.pause(1)
+                case "pause":
+                    client.pause(0)
+                case _:
+                    ZenMPD._start_playing(client, status)
+
+    @staticmethod
     def previous():
-        client = ZenMPD._ensure_client()
-        pos = int(client.status().get("song", 0))
-        client.play(max(pos - 1, 0))
+        with get_mpd_client() as client:
+            pos = int(client.status().get("song", 0))
+            client.play(max(pos - 1, 0))
 
     @staticmethod
     def next():
-        client = ZenMPD._ensure_client()
-        status = client.status()
-        pos = int(status.get("song", -1))
-        if pos + 1 < int(status.get("playlistlength", 0)):
-            client.play(pos + 1)
+        with get_mpd_client() as client:
+            status = client.status()
+            pos = int(status.get("song", -1))
+            if pos + 1 < int(status.get("playlistlength", 0)):
+                client.play(pos + 1)
 
     @staticmethod
     def volup():
-        client = ZenMPD._ensure_client()
-        status = client.status()
-        volume = int(status.get("volume", 0))
-        client.setvol(min(volume + 5, 100))
+        with get_mpd_client() as client:
+            status = client.status()
+            volume = int(status.get("volume", 0))
+            client.setvol(min(volume + 5, 100))
 
     @staticmethod
     def voldown():
-        client = ZenMPD._ensure_client()
-        status = client.status()
-        volume = int(status.get("volume", 0))
-        client.setvol(max(volume - 5, 0))
+        with get_mpd_client() as client:
+            status = client.status()
+            volume = int(status.get("volume", 0))
+            client.setvol(max(volume - 5, 0))
 
     @lru_cache
     @staticmethod
@@ -153,24 +153,24 @@ class ZenMPD(MPDCore):
 
     @staticmethod
     def playrandomalbum():
-        client = ZenMPD._ensure_client()
-        if chosen := ZenMPD._choose_random_album(client):
-            files = ZenMPD._get_library_files(chosen)
-            if files:
-                client.stop()
-                client.clear()
-                for file_ in files:
-                    client.add(file_)
-                client.play(0)
-            else:
-                raise ValueError(f"Not files found to load from: {chosen}")
+        with get_mpd_client() as client:
+            if chosen := ZenMPD._choose_random_album(client):
+                files = ZenMPD._get_library_files(chosen)
+                if files:
+                    client.stop()
+                    client.clear()
+                    for file_ in files:
+                        client.add(file_)
+                    client.play(0)
+                else:
+                    raise ValueError(f"Not files found to load from: {chosen}")
 
     @staticmethod
     def addrandomalbum():
-        client = ZenMPD._ensure_client()
-        if chosen := ZenMPD._choose_random_album(client):
-            for file_ in ZenMPD._get_library_files(chosen):
-                client.add(file_)
+        with get_mpd_client() as client:
+            if chosen := ZenMPD._choose_random_album(client):
+                for file_ in ZenMPD._get_library_files(chosen):
+                    client.add(file_)
 
     @staticmethod
     def _get_folder_art(file_path: str) -> str | None:
@@ -184,22 +184,22 @@ class ZenMPD(MPDCore):
 
     @staticmethod
     def nowplaying() -> dict | str | None:
-        client = ZenMPD._ensure_client()
-        status = client.status()
-        song = client.currentsong()
-        file_ = song.get("file", "")
-        if file_ and Path(file_).exists():
-            albumart = client.albumart(file_)
-        else:
-            albumart = ZenMPD._get_folder_art(file_)
-        return status, song, albumart
+        with get_mpd_client() as client:
+            status = client.status()
+            song = client.currentsong()
+            file_ = song.get("file", "")
+            if file_ and Path(file_).exists():
+                albumart = client.albumart(file_)
+            else:
+                albumart = ZenMPD._get_folder_art(file_)
+            return status, song, albumart
 
     @staticmethod
     def playlist() -> tuple[list[dict], str | None]:
-        client = ZenMPD._ensure_client()
-        playlist_info = client.playlistinfo()
-        current_id = client.currentsong().get("id")
-        return playlist_info, current_id
+        with get_mpd_client() as client:
+            playlist_info = client.playlistinfo()
+            current_id = client.currentsong().get("id")
+            return playlist_info, current_id
 
     @staticmethod
     def disconnect_client():
