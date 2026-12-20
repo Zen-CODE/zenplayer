@@ -118,13 +118,16 @@ class ZenPlayer:
         else:
             st.write("No ID3 tag available for non-mp3 files")
 
-    @staticmethod
-    def show_playlist():
+    def show_playlist(self):
         data = requests.get(f"{ZENPLAYER_URL}/zenplaylist/get_playlist").json()
+        active_file = self.data.get("file_name")
         st.subheader("Playlist")
         st.divider()
         for item in data:
-            st.write(item["text"])
+            if active_file and item.get("filename") == active_file:
+                st.info(f"🟢 **{item['text']}**")
+            else:
+                st.write(item["text"])
 
     @st.fragment(run_every=5)
     def show_fragment(self):
