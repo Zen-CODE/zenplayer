@@ -5,6 +5,7 @@ from typing import List
 from random import choice
 from kivy.app import platform
 from functools import lru_cache
+from logging import getLogger
 
 
 @dataclass
@@ -82,11 +83,13 @@ class Library:
     @lru_cache
     def get_cover_path(self, artist, album):
         """Return the album cover art for the given artist and album."""
-        track = self.artists.get(artist, {}).get(album, [None])[0]
-        if track and track.cover:
-            file_name = str(track.cover)
-            return join(self.path, artist, album, file_name)
-        print(f"Could not find cover for: '{artist}' - '{album}'")
+        cover_paths: list = self.artists.get(artist, {}).get(album, [None])
+        if cover_paths:
+            track = cover_paths[0]
+            if track and track.cover:
+                file_name = str(track.cover)
+                return join(self.path, artist, album, file_name)
+        getLogger().warning(f"Could not find cover for: '{artist}' - '{album}'")
         return join(self.path, "default.png")
 
     def get_random_album(self):

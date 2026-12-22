@@ -12,7 +12,7 @@ class FileSystemExtractor:
     folders
     """
 
-    music_types = [".ogg", ".mp3", ".wma", ".flac"]
+    music_types = [".ogg", ".mp3", ".wma", ".flac", "m4a"]
     art_types = [".jpg", ".jpeg", ".png", ".gif"]
 
     @staticmethod
