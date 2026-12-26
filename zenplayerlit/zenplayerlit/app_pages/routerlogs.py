@@ -167,37 +167,37 @@ class RouterLogs:
             }
         )
 
-        st.markdown("**Top Source IPs (with PTR)**")
-        if top_srcs:
-            for ip, cnt in top_srcs:
-                ptr = dns_map.get(ip, "-")
-                st.write(f"  {ip:<16} {cnt:>6}   {ptr}")
-        else:
-            st.write.append("  (none yet)")
+        with st.expander("Top Source IPs (with PTR)", expanded=False):
+            if top_srcs:
+                for ip, cnt in top_srcs:
+                    ptr = dns_map.get(ip, "-")
+                    st.write(f"{ip:<16} {cnt:>6}   {ptr}")
+            else:
+                st.write.append("None yet")
 
-        st.markdown("**Protocols**")
-        if proto_counts:
-            st.write(
-                "  " + ", ".join(f"{k}: {v}" for k, v in proto_counts.most_common())
-            )
-        else:
-            st.write.append("  (none yet)")
+        with st.expander("Protocols", expanded=False):
+            if proto_counts:
+                st.write(", ".join(f"{k}: {v}" for k, v in proto_counts.most_common()))
+            else:
+                st.write("None yet")
 
-        st.write("**Interesting Metadata**")
-        if dpt_counts:
-            top_dpts = ", ".join(f"{p} ({c})" for p, c in dpt_counts.most_common(6))
-            st.write(f"  Top destination ports : {top_dpts}")
-        if flag_counts:
-            top_flags = ", ".join(f"{fl} ({c})" for fl, c in flag_counts.most_common(6))
-            st.write(f"  TCP flags             : {top_flags}")
-        if ttl_counts:
-            top_ttls = ", ".join(f"{t} ({c})" for t, c in ttl_counts.most_common(5))
-            st.write(f"  Common TTLs           : {top_ttls}")
-        if iface_counts:
-            top_if = ", ".join(
-                f"{pair} ({c})" for pair, c in iface_counts.most_common(4)
-            )
-            st.write(f"  Interfaces (IN->OUT)  : {top_if}")
+        with st.expander("Interesting Metadata", expanded=False):
+            if dpt_counts:
+                top_dpts = ", ".join(f"{p} ({c})" for p, c in dpt_counts.most_common(6))
+                st.write(f"Top destination ports: {top_dpts}")
+            if flag_counts:
+                top_flags = ", ".join(
+                    f"{fl} ({c})" for fl, c in flag_counts.most_common(6)
+                )
+                st.write(f"TCP flags: {top_flags}")
+            if ttl_counts:
+                top_ttls = ", ".join(f"{t} ({c})" for t, c in ttl_counts.most_common(5))
+                st.write(f"Common TTLs: {top_ttls}")
+            if iface_counts:
+                top_if = ", ".join(
+                    f"{pair} ({c})" for pair, c in iface_counts.most_common(4)
+                )
+                st.write(f"Interfaces (IN->OUT): {top_if}")
 
     @staticmethod
     def show_logs():
