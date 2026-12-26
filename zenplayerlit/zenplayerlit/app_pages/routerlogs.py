@@ -158,7 +158,7 @@ class RouterLogs:
         st.table(
             {
                 "DSL-G225 Log Summary": f"{now_utc.astimezone().isoformat(timespec='seconds')}",
-                "Total entries": total_entries,
+                "Total entries": f"{total_entries}",
                 "Elapsed": f"{elapsed_hours:.2f} h",
                 "Avg/hr (overall)": f"{avg_per_hour:.2f}",
                 "Last 1h count": f"{last_hour_count} (rate: {avg_last_hour:.2f}/hr)",
@@ -271,5 +271,5 @@ class RouterLogs:
 
 def show_router_logs():
     """Show items of interest from the router logs."""
-    Styler.add_header("Router Logs", "images/cpu.jpg")
+    Styler.add_header("Router Logs", "images/router.png")
     RouterLogs.show_logs()
