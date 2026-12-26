@@ -5,6 +5,7 @@ from app_pages.sysinfo import show_sysinfo
 from app_pages.zeninfo import show_zeninfo
 from app_pages.zenplayer import show_zenplayer
 from app_pages.zenrandom import show_zenrandom
+from app_pages.routerlogs import show_router_logs
 from state import State
 
 
@@ -22,6 +23,7 @@ def init_navigation() -> None:
         "Artist Info": lambda: set_page("zeninfo", show_zeninfo),
         "System Info": lambda: set_page("sysinfo", show_sysinfo),
         "Library info": lambda: set_page("musilib", show_musiclib),
+        "Router Logs": lambda: set_page("routerlogs", show_router_logs),
     }
 
     with st.sidebar:
