@@ -109,6 +109,8 @@ class DnsCache:
 
 
 class RouterLogs:
+    FILE_NAME: str = "/var/log/dsl-g225.log"
+
     @staticmethod
     def render_report(
         *,
@@ -216,7 +218,7 @@ class RouterLogs:
         iface_counts: Counter = Counter()
         dns_cache = DnsCache(timeout_seconds=60 * 60)
 
-        with open("/var/log/dsl-g225.log", "r") as log:
+        with open(RouterLogs.FILE_NAME, "r") as log:
             for raw_line in log.readlines():
                 entry = parse_line(raw_line)
                 ts = entry["ts"] or datetime.now(timezone.utc)
@@ -268,8 +270,18 @@ class RouterLogs:
 
         dns_cache.close()
 
+    @staticmethod
+    def show_raw_logs():
+        """Show the raw router logs."""
+        with open(RouterLogs.FILE_NAME, "r") as f:
+            st.code(f.read())
+
 
 def show_router_logs():
     """Show items of interest from the router logs."""
     Styler.add_header("Router Logs", "images/router.png")
-    RouterLogs.show_logs()
+    checkbox = st.checkbox("Show RAW file")
+    if checkbox:
+        RouterLogs.show_raw_logs()
+    else:
+        RouterLogs.show_logs()
