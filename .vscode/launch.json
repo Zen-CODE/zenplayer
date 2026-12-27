@@ -36,22 +36,11 @@
             "module": "streamlit",
             "cwd": "${workspaceFolder}/zenplayerlit/zenplayerlit",
             "args": [
-                "run", "main.py"
+                "run", "main.py", "--server.headless", "true"
             ],
             "console": "integratedTerminal",
             "justMyCode": false,
-        },
-        {
-            "name": "ZenStream",
-            "type": "debugpy",
-            "request": "launch",
-            "module": "streamlit",
-            "cwd": "${workspaceFolder}/zenstream",
-            "args": [
-                "run", "main.py"
-            ],
-            "console": "integratedTerminal",
-            "justMyCode": false,
+            "envFile": "${workspaceFolder}/zenplayerlit/.env.local"
         }
 
     ]

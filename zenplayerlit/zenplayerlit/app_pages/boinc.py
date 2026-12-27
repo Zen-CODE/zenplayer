@@ -20,7 +20,13 @@ class BOINC:
 
 def show_boinc_stats():
     """Show BOINC stas usage."""
-    Styler.add_header("BOINC Stats", "images/boinc_logo.png")
     stats: dict = BOINC.get_wcg_stats()
-    df: pd.DataFrame = pd.DataFrame(stats)
-    st.dataframe(df)
+    results: list = stats["ResultsStatus"].pop("Results")
+
+    Styler.add_header("BOINC Stats", "images/boinc_logo.png")
+
+    stats_df: pd.DataFrame = pd.DataFrame(stats)
+    st.dataframe(stats_df)
+
+    results_df: pd.DataFrame = pd.DataFrame(results)
+    st.dataframe(results_df)
