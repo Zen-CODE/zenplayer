@@ -17,3 +17,7 @@ The Layout of the UI is planned as follows:
   * Shutdown
   * Reboot
 
+## One line launch with env file.
+```bash
+set -a && source ../.env.local && set +a && streamlit run main.py --server.headless true
+```
