@@ -8,7 +8,17 @@ import streamlit as st
 from pydantic import BaseModel, model_validator
 
 from library.library import Library
+from library.filesystemextractor import FileSystemExtractor as FSE
 from styler import Styler
+from mutagen.easyid3 import EasyID3
+
+
+def has_id3_data(file_name: str) -> bool:
+    try:
+        audio: dict = EasyID3(file_name)
+        return bool(audio)
+    except Exception:
+        return False
 
 
 class LibraryFile(BaseModel):
@@ -60,8 +70,6 @@ class LibAnalysis:
             for k, album in enumerate(library.get_albums(artist)):
                 album_path = library.get_path(artist, album)
                 for j, track in enumerate(library.get_tracks(artist, album)):
-                    # file_list.append(sep.join([album_path, track]))
-
                     file_list.append(
                         LibraryFile(
                             artist=artist,
@@ -130,3 +138,14 @@ def show_musiclib():
             [lib_file.get_display() for lib_file in analysis.get_file_data()]
         )
         st.data_editor(df)
+
+        show_tags = st.checkbox("Missing ID3 Tags")
+        if show_tags:
+            st.markdown("**Files Missing ID3 Tags**")
+            for lib_file in analysis.get_file_data():
+                if (
+                    not has_id3_data(lib_file.file_path)
+                    and lib_file.file_ext in FSE.music_types
+                ):
+                    st.markdown(f"Missing tags: {lib_file.file_path}")
+            st.markdown("**Done**")
