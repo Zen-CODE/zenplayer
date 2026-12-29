@@ -9,3 +9,6 @@ zenplayer/.buildozer/*
 zenstream/demo/*
 zenstream/state.json
 .venv/
+.env.local
+zenplayerlit/zenplayerlit/boinc.json
+zenplayerlit/zenplayerlit/state.json
