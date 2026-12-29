@@ -51,18 +51,12 @@ class LibraryFile(BaseModel):
         }
 
 
-MAX = 100
-
-
 class LibAnalysis:
     def __init__(self):
         self.library = library = Library({})
 
         self.file_list = file_list = []
         for i, artist in enumerate(library.get_artists()):
-            # if i > MAX:
-            #     break
-
             for k, album in enumerate(library.get_albums(artist)):
                 album_path = library.get_path(artist, album)
                 for j, track in enumerate(library.get_tracks(artist, album)):
@@ -110,6 +104,7 @@ class LibAnalysis:
                     covers += 1
 
         return {
+            "Path": library.path,
             "Artists": artists,
             "Albums": albums,
             "Tracks": tracks,
@@ -134,22 +129,4 @@ def show_musiclib():
         df = pd.DataFrame(
             [lib_file.get_display() for lib_file in analysis.get_file_data()]
         )
-        # st.dataframe(df)
         st.data_editor(df)
-
-    # with st.expander("Analysis"):
-    #     col1, col2 = st.columns(2)
-    #     try:
-    #         with col1:
-    #             st.markdown("**Area Chart**")
-    #             st.area_chart(df)
-    #             st.markdown("**Bar Chart**")
-    #             st.bar_chart(df)
-    #         with col2:
-    #             st.markdown("**Line Chart**")
-    #             st.line_chart(df)
-    #     except Exception as e:
-    #         with col1:
-    #             st.error(
-    #                 f"The DataFrame could not be graphed. It gave the error: {e}"
-    #             )
