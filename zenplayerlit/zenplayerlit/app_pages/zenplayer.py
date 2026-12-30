@@ -65,7 +65,7 @@ class ZenPlayer:
             width="stretch",
         )
 
-    def show_cover_image(self):
+    def show_playing_info(self):
         def get_time(time_s):
             return (
                 str(int(time_s / 60)).zfill(2)
@@ -76,13 +76,12 @@ class ZenPlayer:
 
         data = self.data
         meta = requests.get(f"{ZENPLAYER_URL}/zenplayer/get_track_meta").json()
-        st.image(f"{ZENPLAYER_URL}/zenplayer/get_track_cover?random={uuid4()}")
+        st.markdown(f":blue[**{data['artist']}: {data['album']}**]")
+        st.markdown(f":yellow[{data['file_name'].split('/')[-1].split('.')[0]}]")
         st.markdown(
-            f"**{data['artist']}: {data['album']}** - "
-            f"*{data['file_name'].split('/')[-1].split('.')[0]}*"
-        )
-        st.write(
+            ":green["
             f"{meta['sample_rate']}hz, {meta['bitrate']}kbps, {get_time(meta['length'])}"
+            "]"
         )
 
         st.write()
@@ -131,16 +130,22 @@ class ZenPlayer:
 
     @st.fragment(run_every=5)
     def show_fragment(self):
-        self.data = requests.get(f"{ZENPLAYER_URL}/zenplayer/get_state").json()
+        try:
+            self.data = requests.get(f"{ZENPLAYER_URL}/zenplayer/get_state").json()
+        except Exception as e:
+            st.warning(f"Failed for get ZenPlayer state: {e}")
+            return
 
         col1, col2 = st.columns(2)
         with col1:
-            self.show_cover_image()
+            st.image(f"{ZENPLAYER_URL}/zenplayer/get_track_cover?random={uuid4()}")
+        with col2:
+            self.show_playing_info()
+            self.show_id3_tag()
             self.show_progress_bar()
             self.show_control_buttons()
-            self.show_id3_tag()
-        with col2:
-            self.show_playlist()
+
+        self.show_playlist()
 
     def show(self):
         Styler.add_header("ZenPlayer", "images/zencode.jpg")
