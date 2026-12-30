@@ -76,14 +76,17 @@ class ZenPlayer:
 
         data = self.data
         meta = requests.get(f"{ZENPLAYER_URL}/zenplayer/get_track_meta").json()
-        st.markdown(f":blue[**{data['artist']}: {data['album']}**]")
-        st.markdown(f":yellow[{data['file_name'].split('/')[-1].split('.')[0]}]")
-        st.markdown(
-            ":green["
-            f"{meta['sample_rate']}hz, {meta['bitrate']}kbps, {get_time(meta['length'])}"
-            "]"
+        st.table(
+            {
+                ":material/artist: Artist": f":blue[{data['artist']}]",
+                ":material/album: Album": f":green[{data['album']}]",
+                ":material/music_note: Track": f":yellow[{data['file_name'].split('/')[-1].split('.')[0]}]",
+                ":material/graphic_eq: Format": f"{meta['sample_rate']}hz, {meta['bitrate']}kbps, "
+                f"{get_time(meta['length'])}",
+            },
+            border="horizontal",
+            width="content",
         )
-
         st.write()
 
     def show_progress_bar(self):
