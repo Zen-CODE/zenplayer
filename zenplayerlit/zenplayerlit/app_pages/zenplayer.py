@@ -125,9 +125,9 @@ class ZenPlayer:
         st.markdown(":red[**Playlist**]", text_alignment="right")
         for item in data:
             if active_file and item.get("filename") == active_file:
-                st.info(f"🟢 **{item['text']}**")
+                st.markdown(f"🟢 :red[**{item['text']}**]")
             else:
-                st.write(item["text"])
+                st.markdown(f":yellow[*{item['text']}*]")
 
     def show_cover(self):
         st.markdown(":red[**Cover**]", text_alignment="right")
