@@ -5,7 +5,6 @@ import requests
 import streamlit as st
 from mutagen.easyid3 import EasyID3
 
-from styler import Styler
 from zencore import ZENPLAYER_URL
 
 
@@ -20,8 +19,8 @@ class ZenPlayer:
 
     def show_control_buttons(self):
         """Adds a row of control buttons to the Streamlit app."""
-        prev_, stop_, play_pause_, next_, vol_down_, vol_up_, refresh_ = st.columns(
-            spec=[1, 1, 2, 1, 1, 1, 1], border=False
+        prev_, stop_, play_pause_, next_, refresh_ = st.columns(
+            spec=[1, 1, 2, 1, 1], border=False
         )
         prev_.button(
             "⏮️",
@@ -47,21 +46,25 @@ class ZenPlayer:
             args=("play_next",),
             width="stretch",
         )
-        vol_down_.button(
+        refresh_.button(
+            "⟳",
+            on_click=self._button,
+            width="stretch",
+        )
+
+        # Volume
+        vol_down, vol, vol_up = st.columns([0.1, 0.8, 0.1])
+        vol_down.button(
             "🔉",
             on_click=self._button,
             args=("volume_down",),
             width="stretch",
         )
-        vol_up_.button(
+        vol.progress(self.data["volume"], text=None, width="stretch")
+        vol_up.button(
             "🔊",
             on_click=self._button,
             args=("volume_up",),
-            width="stretch",
-        )
-        refresh_.button(
-            "⟳",
-            on_click=self._button,
             width="stretch",
         )
 
@@ -76,6 +79,7 @@ class ZenPlayer:
 
         data = self.data
         meta = requests.get(f"{ZENPLAYER_URL}/zenplayer/get_track_meta").json()
+        st.markdown(":red[**Now Playing**]")
         st.table(
             {
                 ":material/artist: Artist": f":blue[{data['artist']}]",
@@ -87,14 +91,9 @@ class ZenPlayer:
             border="horizontal",
             width="content",
         )
-        st.write()
 
     def show_progress_bar(self):
-        col1, col2 = st.columns([0.1, 0.9])
-        col1.write("📍")
-        col2.progress(self.data["position"], text=None, width="stretch")
-        col1.write("🔈")
-        col2.progress(self.data["volume"], text=None, width="stretch")
+        st.progress(self.data["position"], text=None, width="stretch")
 
     @staticmethod
     @lru_cache
@@ -110,7 +109,7 @@ class ZenPlayer:
         file_name = self.data["file_name"]
         if file_name.split(".")[-1].lower() == "mp3":
             data = self._get_id3_data(file_name)
-            st.markdown("**ID3 Tag Data**")
+            st.markdown(":red[**ID3 Tag Data**]")
             labelled = {"Property": [], "Value": []}
             for k, v in data.items():
                 labelled["Property"].append(k)
@@ -123,13 +122,16 @@ class ZenPlayer:
     def show_playlist(self):
         data = requests.get(f"{ZENPLAYER_URL}/zenplaylist/get_playlist").json()
         active_file = self.data.get("file_name")
-        st.subheader("Playlist")
-        st.divider()
+        st.markdown(":red[**Playlist**]", text_alignment="right")
         for item in data:
             if active_file and item.get("filename") == active_file:
                 st.info(f"🟢 **{item['text']}**")
             else:
                 st.write(item["text"])
+
+    def show_cover(self):
+        st.markdown(":red[**Cover**]", text_alignment="right")
+        st.image(f"{ZENPLAYER_URL}/zenplayer/get_track_cover?random={uuid4()}")
 
     @st.fragment(run_every=5)
     def show_fragment(self):
@@ -140,19 +142,16 @@ class ZenPlayer:
             return
 
         col1, col2 = st.columns(2)
-        with col1:
-            st.image(f"{ZENPLAYER_URL}/zenplayer/get_track_cover?random={uuid4()}")
         with col2:
+            self.show_cover()
+            self.show_playlist()
+        with col1:
             self.show_playing_info()
             self.show_id3_tag()
             self.show_progress_bar()
             self.show_control_buttons()
 
-        self.show_playlist()
-
     def show(self):
-        Styler.add_header("ZenPlayer", "images/zencode.jpg")
-        st.divider()
         self.show_fragment()
 
 

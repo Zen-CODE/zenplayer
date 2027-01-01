@@ -10,8 +10,6 @@ class Styler:
         with col2:
             st.image(image_path, width=128)
 
-    st.divider()
-
     @staticmethod
     def add_row(name: str, value: str):
         col1, col2 = st.columns([0.2, 0.8])
